@@ -1,0 +1,75 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  Docker Compose — Lab 04: Volumes e Redes na Prática       ║
+# ║                                                            ║
+# ║  PostgreSQL + Redis com volumes persistentes e rede        ║
+# ║  customizada. Foco: testar persistência e isolamento.      ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+services:
+
+  # ── PostgreSQL com Volume Persistente ──
+  postgres:
+    image: postgres:16
+    container_name: lab04-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: lab2026
+      POSTGRES_DB: lab_volumes
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Redis com Volume Persistente ──
+  redis:
+    image: redis:7-alpine
+    container_name: lab04-redis
+    # Habilitar persistência no Redis (AOF + RDB)
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Ferramenta de diagnóstico (Alpine com utilitários) ──
+  # Use para testar DNS, ping e conexão entre serviços
+  diagnostico:
+    image: alpine:3.20
+    container_name: lab04-diagnostico
+    command: sleep infinity
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+# ── Volumes Nomeados ──
+volumes:
+  pgdata:
+    name: lab04-pgdata        # Nome explícito (evita prefixo do diretório)
+  redis-data:
+    name: lab04-redis-data
+
+# ── Redes ──
+networks:
+  backend:
+    name: lab04-backend       # Nome explícito
+    driver: bridge

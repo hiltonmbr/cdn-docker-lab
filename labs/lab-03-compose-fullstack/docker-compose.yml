@@ -1,0 +1,75 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  Docker Compose — Lab 03: Fullstack (API + PostgreSQL)     ║
+# ║                                                            ║
+# ║  Demonstra:                                                ║
+# ║  • Build de imagem customizada no Compose                  ║
+# ║  • Comunicação entre contêineres via DNS (nome do serviço) ║
+# ║  • Volumes para persistência de dados                      ║
+# ║  • depends_on com healthcheck                              ║
+# ║  • Profiles para serviços opcionais (pgAdmin)              ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+services:
+
+  # ── Banco de Dados ──
+  postgres:
+    image: postgres:16
+    container_name: lab03-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: segredo
+      POSTGRES_DB: dockerlab
+    volumes:
+      # Volume nomeado: dados persistem entre docker compose down/up
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      # Expor porta para ferramentas externas (DBeaver, psql local)
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── API Python (imagem construída localmente) ──
+  api:
+    build:
+      context: ./api                    # Diretório com Dockerfile + código
+      dockerfile: Dockerfile
+    container_name: lab03-api
+    ports:
+      - "8000:8000"
+    environment:
+      # "postgres" aqui é o NOME DO SERVIÇO acima!
+      # O Docker Compose cria DNS interno automaticamente.
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: dockerlab
+      DB_USER: postgres
+      DB_PASSWORD: segredo
+    depends_on:
+      postgres:
+        condition: service_healthy      # Espera o banco estar PRONTO
+    restart: unless-stopped
+
+  # ── pgAdmin (interface web para o PostgreSQL) ──
+  # Profile "tools": só sobe se solicitado explicitamente
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: lab03-pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@dockerlab.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles:
+      - tools                          # Só sobe com --profile tools
+
+# ── Volumes Nomeados ──
+volumes:
+  pgdata:
+    # driver: local  ← padrão, pode omitir

@@ -1,0 +1,37 @@
+# ═══════════════════════════════════════════════════════════════
+# .gitignore — cdn-docker-lab
+# ═══════════════════════════════════════════════════════════════
+
+# ── Sistema Operacional ──
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ── Editores e IDEs ──
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Python ──
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+venv/
+.venv/
+.env
+
+# ── Node (caso use containers Node) ──
+node_modules/
+
+# ── Docker (artefatos locais) ──
+# Não versionar dados de volumes montados localmente
+data/
+output/
+
+# ── Logs ──
+*.log

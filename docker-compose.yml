@@ -1,0 +1,101 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  Docker Compose de Referência — Docker Lab                 ║
+# ║                                                            ║
+# ║  Modelo completo com TODOS os patterns demonstrados.       ║
+# ║  Use como ponto de partida para seus projetos.             ║
+# ║                                                            ║
+# ║  Para exemplos funcionais, veja:                           ║
+# ║  • labs/lab-03-compose-fullstack/docker-compose.yml        ║
+# ║  • labs/lab-04-volumes-e-redes/docker-compose.yml          ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+services:
+
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  # Serviço com IMAGEM PRONTA do Docker Hub
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  postgres:
+    image: postgres:16                    # Imagem oficial, tag fixa
+    container_name: ref-postgres          # Nome explícito do contêiner
+    environment:                          # Variáveis de ambiente
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: segredo          # ⚠️ Em produção, use secrets!
+      POSTGRES_DB: meu_projeto
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # Volume nomeado (persistência)
+    ports:
+      - "5432:5432"                       # host:contêiner
+    networks:
+      - backend                           # Rede interna
+    healthcheck:                          # Verificação de saúde
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s                   # Tempo de graça na inicialização
+    restart: unless-stopped               # Reinicia automaticamente
+
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  # Serviço com BUILD LOCAL (Dockerfile)
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  api:
+    build:
+      context: .                          # Diretório com Dockerfile
+      dockerfile: Dockerfile              # Nome do arquivo (padrão)
+      args:                               # Argumentos de build
+        APP_VERSION: "1.0.0"
+    image: minha-api:1.0                  # Nome da imagem construída
+    container_name: ref-api
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: postgres                   # ← Nome do serviço = DNS!
+      DB_PORT: "5432"
+      DB_NAME: meu_projeto
+    env_file:
+      - .env                              # Variáveis de arquivo externo
+    depends_on:
+      postgres:
+        condition: service_healthy        # Espera banco estar pronto
+    networks:
+      - backend
+      - frontend                          # Conectada a duas redes
+    deploy:
+      resources:
+        limits:
+          memory: 512M                    # Limite de memória
+          cpus: "1.0"                     # Limite de CPU
+    restart: unless-stopped
+
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  # Serviço com PROFILE (opcional)
+  # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ref-pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@lab.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend
+    profiles:
+      - tools                             # Só sobe com --profile tools
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# VOLUMES — Declaração dos volumes nomeados
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+volumes:
+  pgdata:
+    # driver: local                       # Padrão, pode omitir
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# REDES — Declaração das redes customizadas
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+networks:
+  frontend:                               # Tráfego externo (API ↔ Internet)
+  backend:                                # Tráfego interno (API ↔ Banco)

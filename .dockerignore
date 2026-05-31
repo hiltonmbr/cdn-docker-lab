@@ -1,0 +1,60 @@
+# ═══════════════════════════════════════════════════════════════
+# .dockerignore — Exemplo Didático Comentado
+# ═══════════════════════════════════════════════════════════════
+#
+# O .dockerignore funciona como o .gitignore, mas para o Docker.
+# Quando você executa `docker build`, o Docker envia TODO o conteúdo
+# do diretório (o "contexto de build") para o daemon. Arquivos
+# listados aqui são EXCLUÍDOS desse contexto, o que:
+#
+#   ✅ Reduz o tamanho do contexto de build (mais rápido)
+#   ✅ Evita copiar arquivos sensíveis para a imagem (.env, chaves)
+#   ✅ Impede que arquivos desnecessários inflem a imagem final
+#
+# ═══════════════════════════════════════════════════════════════
+
+# ── Controle de Versão ──
+# O histórico do Git não precisa existir dentro do contêiner
+.git
+.gitignore
+
+# ── Dependências Python (serão reinstaladas pelo RUN pip install) ──
+__pycache__
+*.pyc
+*.pyo
+venv/
+.venv/
+
+# ── Dependências Node (serão reinstaladas pelo RUN npm install) ──
+node_modules/
+
+# ── Variáveis de Ambiente Sensíveis ──
+# NUNCA copie arquivos .env com senhas para dentro da imagem!
+.env
+.env.*
+
+# ── Documentação e Testes ──
+# Não precisam estar na imagem de produção
+docs/
+tests/
+*.md
+LICENSE
+
+# ── Configurações de IDE ──
+.vscode/
+.idea/
+*.swp
+
+# ── Docker (evitar recursão) ──
+Dockerfile
+docker-compose*.yml
+
+# ── Artefatos de Build ──
+dist/
+build/
+*.egg-info/
+
+# ── Dados locais e saídas ──
+data/
+output/
+*.log
