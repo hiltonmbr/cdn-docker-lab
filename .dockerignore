@@ -1,60 +1,60 @@
 # ═══════════════════════════════════════════════════════════════
-# .dockerignore — Exemplo Didático Comentado
+# .dockerignore — Didactic Commented Example
 # ═══════════════════════════════════════════════════════════════
 #
-# O .dockerignore funciona como o .gitignore, mas para o Docker.
-# Quando você executa `docker build`, o Docker envia TODO o conteúdo
-# do diretório (o "contexto de build") para o daemon. Arquivos
-# listados aqui são EXCLUÍDOS desse contexto, o que:
+# .dockerignore works like .gitignore, but for Docker.
+# When you run `docker build`, Docker sends ALL the directory
+# contents (the "build context") to the daemon. Files listed
+# here are EXCLUDED from that context, which:
 #
-#   ✅ Reduz o tamanho do contexto de build (mais rápido)
-#   ✅ Evita copiar arquivos sensíveis para a imagem (.env, chaves)
-#   ✅ Impede que arquivos desnecessários inflem a imagem final
+#   ✅ Reduces build context size (faster)
+#   ✅ Prevents copying sensitive files into the image (.env, keys)
+#   ✅ Prevents unnecessary files from bloating the final image
 #
 # ═══════════════════════════════════════════════════════════════
 
-# ── Controle de Versão ──
-# O histórico do Git não precisa existir dentro do contêiner
+# ── Version Control ──
+# Git history doesn't need to exist inside the container
 .git
 .gitignore
 
-# ── Dependências Python (serão reinstaladas pelo RUN pip install) ──
+# ── Python Dependencies (will be reinstalled by RUN pip install) ──
 __pycache__
 *.pyc
 *.pyo
 venv/
 .venv/
 
-# ── Dependências Node (serão reinstaladas pelo RUN npm install) ──
+# ── Node Dependencies (will be reinstalled by RUN npm install) ──
 node_modules/
 
-# ── Variáveis de Ambiente Sensíveis ──
-# NUNCA copie arquivos .env com senhas para dentro da imagem!
+# ── Sensitive Environment Variables ──
+# NEVER copy .env files with passwords into the image!
 .env
 .env.*
 
-# ── Documentação e Testes ──
-# Não precisam estar na imagem de produção
+# ── Documentation and Tests ──
+# Not needed in the production image
 docs/
 tests/
 *.md
 LICENSE
 
-# ── Configurações de IDE ──
+# ── IDE Settings ──
 .vscode/
 .idea/
 *.swp
 
-# ── Docker (evitar recursão) ──
+# ── Docker (avoid recursion) ──
 Dockerfile
 docker-compose*.yml
 
-# ── Artefatos de Build ──
+# ── Build Artifacts ──
 dist/
 build/
 *.egg-info/
 
-# ── Dados locais e saídas ──
+# ── Local data and outputs ──
 data/
 output/
 *.log

@@ -1,7 +1,7 @@
 # 🐳 Docker Lab
 
-### **Tutorial completo e prático de Docker e Docker Compose**
-Do zero ao deploy multi-contêiner — com exemplos funcionais que você pode executar agora.
+### **Complete practical tutorial on Docker and Docker Compose**
+From zero to multi-container deploy — with functional examples you can run right now.
 
 ![Docker](https://img.shields.io/badge/Docker-27.x-2496ED?logo=docker&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Compose-v2-2496ED?logo=docker&logoColor=white)
@@ -11,52 +11,52 @@ Do zero ao deploy multi-contêiner — com exemplos funcionais que você pode ex
 
 ---
 
-## 🎯 O que é este repositório?
+## 🎯 What is this repository?
 
-Um **laboratório hands-on** para aprender Docker e Docker Compose na prática. Cada conceito é ensinado com:
+A **hands-on lab** for learning Docker and Docker Compose in practice. Each concept is taught with:
 
-- 📖 **Documentação rica** — explicações detalhadas com diagramas e analogias
-- 🧪 **Labs práticos** — exercícios passo a passo que você executa no terminal
-- 💻 **Código funcional** — aplicações Python reais que rodam em contêineres
+- 📖 **Rich documentation** — detailed explanations with diagrams and analogies
+- 🧪 **Practical labs** — step-by-step exercises you run in the terminal
+- 💻 **Functional code** — real Python applications that run in containers
 
-> **Público-alvo:** Estudantes e profissionais que querem dominar Docker partindo do zero. Não é necessário experiência prévia com contêineres.
+> **Target audience:** Students and professionals who want to master Docker from scratch. No prior container experience required.
 
 ---
 
-## ⚡ Quick Start (3 minutos)
+## ⚡ Quick Start (3 minutes)
 
-Se você já tem Docker instalado, pode começar imediatamente:
+If you already have Docker installed, you can start right away:
 
 ```bash
-# 1. Clone o repositório
-git clone https://github.com/seu-usuario/cdn-docker-lab.git
+# 1. Clone the repository
+git clone https://github.com/your-username/cdn-docker-lab.git
 cd cdn-docker-lab
 
-# 2. Rode seu primeiro contêiner (Nginx)
+# 2. Run your first container (Nginx)
 docker run -d --name hello -p 8080:80 nginx:latest
 
-# 3. Abra no navegador
+# 3. Open in your browser
 open http://localhost:8080   # macOS
-# ou: xdg-open http://localhost:8080  # Linux
+# or: xdg-open http://localhost:8080  # Linux
 
-# 4. Limpeza
+# 4. Cleanup
 docker rm -f hello
 ```
 
-**Parabéns!** 🎉 Você acabou de subir um servidor web profissional com um único comando.
+**Congratulations!** 🎉 You just started a professional web server with a single command.
 
 ---
 
-## ⚙️ Pré-requisitos
+## ⚙️ Prerequisites
 
-| Requisito | Detalhes |
+| Requirement | Details |
 |---|---|
-| **Docker** | [Instalar Docker Desktop](https://docs.docker.com/get-docker/) (Windows/macOS) ou Docker Engine (Linux) |
-| **Terminal** | PowerShell (Windows), Terminal.app (macOS) ou bash (Linux) |
-| **RAM** | 4 GB livres (8 GB recomendado para Labs 03-04) |
-| **Disco** | 5 GB livres para imagens Docker |
+| **Docker** | [Install Docker Desktop](https://docs.docker.com/get-docker/) (Windows/macOS) or Docker Engine (Linux) |
+| **Terminal** | PowerShell (Windows), Terminal.app (macOS), or bash (Linux) |
+| **RAM** | 4 GB free (8 GB recommended for Labs 03-04) |
+| **Disk** | 5 GB free for Docker images |
 
-Verifique a instalação:
+Verify your installation:
 ```bash
 docker version        # Docker Engine
 docker compose version  # Docker Compose v2
@@ -64,159 +64,160 @@ docker compose version  # Docker Compose v2
 
 ---
 
-## 🗺️ Mapa de Aprendizagem
+## 🗺️ Learning Map
 
-O conteúdo está organizado em **documentação conceitual** + **labs práticos**, seguindo uma progressão didática:
+The content is organized into **conceptual documentation** + **practical labs**, following a didactic progression:
 
-### 📖 Documentação
+### 📖 Documentation
 
-| # | Módulo | Tópicos | Link |
+| # | Module | Topics | Link |
 |---|---|---|---|
-| 01 | **Fundamentos** | Docker vs VMs, Imagem vs Contêiner, Camadas, Docker Hub | [📖 Ler](docs/01-fundamentos.md) |
-| 02 | **Comandos Essenciais** | Cheatsheet completo: imagens, build, contêineres, volumes, redes | [📖 Ler](docs/02-comandos-essenciais.md) |
-| 03 | **Dockerfile & .dockerignore** | Instruções, multi-stage build, boas práticas, anti-patterns | [📖 Ler](docs/03-dockerfile-guia.md) |
-| 04 | **Volumes e Persistência** | Dados efêmeros, volume nomeado, bind mount, gerenciamento | [📖 Ler](docs/04-volumes-e-persistencia.md) |
-| 05 | **Redes Docker** | Bridge, host, none, DNS interno, isolamento entre projetos | [📖 Ler](docs/05-redes.md) |
-| 06 | **Docker Compose** | YAML anatomy, comandos, depends_on, healthcheck, profiles | [📖 Ler](docs/06-docker-compose.md) |
+| 01 | **Fundamentals** | Docker vs VMs, Image vs Container, Layers, Docker Hub | [📖 Read](docs/01-fundamentals.md) |
+| 02 | **Essential Commands** | Complete cheatsheet: images, build, containers, volumes, networks | [📖 Read](docs/02-essential-commands.md) |
+| 03 | **Dockerfile & .dockerignore** | Instructions, multi-stage build, best practices, anti-patterns | [📖 Read](docs/03-dockerfile-guide.md) |
+| 04 | **Volumes and Persistence** | Ephemeral data, named volume, bind mount, management | [📖 Read](docs/04-volumes-and-persistence.md) |
+| 05 | **Networks** | Bridge, host, none, internal DNS, project isolation | [📖 Read](docs/05-networks.md) |
+| 06 | **Docker Compose** | YAML anatomy, commands, depends_on, healthcheck, profiles | [📖 Read](docs/06-docker-compose.md) |
 
-### 🧪 Labs Práticos
+### 🧪 Practical Labs
 
-| # | Lab | Abordagem | O que faz | Tempo | Link |
+| # | Lab | Approach | What it does | Time | Link |
 |---|---|---|---|---|---|
-| 01 | **Hello Docker** | **(a)** Imagens prontas | Nginx, Redis, PostgreSQL, Ubuntu — sem modificação | 30 min | [🧪 Ir](labs/lab-01-hello-docker/README.md) |
-| 02 | **API Python** | **(b)** Imagem compilada | Dockerfile, build, .dockerignore, healthcheck | 25 min | [🧪 Ir](labs/lab-02-api-python/README.md) |
-| 03 | **Compose Fullstack** | **(a+b)** Multi-serviço | API + PostgreSQL + pgAdmin com Docker Compose | 30 min | [🧪 Ir](labs/lab-03-compose-fullstack/README.md) |
-| 04 | **Volumes & Redes** | Persistência + Rede | Testar persistência, DNS interno, isolamento | 25 min | [🧪 Ir](labs/lab-04-volumes-e-redes/README.md) |
+| 01 | **Hello Docker** | **(a)** Ready-made images | Nginx, Redis, PostgreSQL, Ubuntu — no modification | 30 min | [🧪 Go](labs/lab-01-hello-docker/README.md) |
+| 02 | **Python API** | **(b)** Compiled image | Dockerfile, build, .dockerignore, healthcheck | 25 min | [🧪 Go](labs/lab-02-python-api/README.md) |
+| 03 | **Compose Fullstack** | **(a+b)** Multi-service | API + PostgreSQL + pgAdmin with Docker Compose | 30 min | [🧪 Go](labs/lab-03-compose-fullstack/README.md) |
+| 04 | **Volumes & Networks** | Persistence + Network | Test persistence, internal DNS, isolation | 25 min | [🧪 Go](labs/lab-04-volumes-and-networks/README.md) |
 
-### 📍 Progressão Sugerida
+### 📍 Suggested Progression
 
-```
-📖 01 Fundamentos ──► 📖 02 Comandos ──► 🧪 Lab 01 (Imagens prontas)
-                                              │
-📖 03 Dockerfile ◄────────────────────────────┘
-        │
-        └──► 🧪 Lab 02 (API Python) ──► 📖 06 Compose
-                                              │
-📖 04 Volumes ◄───────────────────────────────┘
-📖 05 Redes                                   │
-        │                                      │
-        └──────────────► 🧪 Lab 03 (Fullstack) ──► 🧪 Lab 04 (Volumes & Redes)
+```mermaid
+flowchart LR
+    A["📖 01 Fundamentals"] --> B["📖 02 Commands"]
+    B --> C["🧪 Lab 01 (Ready Images)"]
+    D["📖 03 Dockerfile"] --> C
+    D --> E["🧪 Lab 02 (Python API)"]
+    E --> F["📖 06 Compose"]
+    G["📖 04 Volumes"] --> F
+    H["📖 05 Networks"] --> F
+    F --> I["🧪 Lab 03 (Fullstack)"]
+    I --> J["🧪 Lab 04 (Volumes & Networks)"]
 ```
 
 ---
 
-## 📂 Estrutura do Repositório
+## 📂 Repository Structure
 
 ```
 cdn-docker-lab/
 │
-├── 📖 docs/                            # Documentação conceitual
-│   ├── 01-fundamentos.md               # Docker vs VMs, Imagem vs Contêiner
-│   ├── 02-comandos-essenciais.md       # Cheatsheet de comandos Docker
-│   ├── 03-dockerfile-guia.md           # Dockerfile + .dockerignore
-│   ├── 04-volumes-e-persistencia.md    # Volumes nomeados e bind mounts
-│   ├── 05-redes.md                     # Redes Docker e DNS interno
-│   └── 06-docker-compose.md           # Compose: YAML, comandos, patterns
+├── 📖 docs/                            # Conceptual documentation
+│   ├── 01-fundamentals.md              # Docker vs VMs, Image vs Container
+│   ├── 02-essential-commands.md        # Docker command cheatsheet
+│   ├── 03-dockerfile-guide.md          # Dockerfile + .dockerignore
+│   ├── 04-volumes-and-persistence.md   # Named volumes and bind mounts
+│   ├── 05-networks.md                  # Docker networks and internal DNS
+│   └── 06-docker-compose.md           # Compose: YAML, commands, patterns
 │
-├── 🧪 labs/                            # Exercícios práticos
-│   ├── lab-01-hello-docker/            # (a) Imagens prontas do Hub
+├── 🧪 labs/                            # Practical exercises
+│   ├── lab-01-hello-docker/            # (a) Ready-made images from Hub
 │   │   └── README.md
-│   ├── lab-02-api-python/              # (b) Imagem compilada
+│   ├── lab-02-python-api/              # (b) Compiled image
 │   │   ├── app.py
 │   │   ├── requirements.txt
 │   │   ├── Dockerfile
 │   │   ├── .dockerignore
 │   │   └── README.md
-│   ├── lab-03-compose-fullstack/       # Multi-serviço com Compose
+│   ├── lab-03-compose-fullstack/       # Multi-service with Compose
 │   │   ├── api/
 │   │   │   ├── app.py
 │   │   │   ├── requirements.txt
 │   │   │   └── Dockerfile
 │   │   ├── docker-compose.yml
 │   │   └── README.md
-│   └── lab-04-volumes-e-redes/         # Persistência + Redes
+│   └── lab-04-volumes-and-networks/    # Persistence + Networks
 │       ├── docker-compose.yml
 │       └── README.md
 │
-├── 📋 Dockerfile                       # Modelo de referência (multi-stage)
-├── 📋 docker-compose.yml               # Modelo de referência (todos os patterns)
-├── 📋 .dockerignore                    # Exemplo comentado
+├── 📋 Dockerfile                       # Reference model (multi-stage)
+├── 📋 docker-compose.yml               # Reference model (all patterns)
+├── 📋 .dockerignore                    # Commented example
 ├── 📋 .gitignore
-└── 📋 README.md                        # ← Você está aqui
+├── 📋 CONTRIBUTING.md                  # Contribution guide
+└── 📋 README.md                        # ← You are here
 ```
 
 ---
 
-## 🔑 Conceitos-Chave
+## 🔑 Key Concepts
 
-| Conceito | Descrição |
+| Concept | Description |
 | :--- | :--- |
-| **🖼️ Imagem** | Template imutável e somente-leitura. Contém tudo para rodar uma aplicação: SO, runtime, libs e código. Criada por `docker build` a partir de um `Dockerfile`. |
-| **📦 Contêiner** | Instância em execução de uma imagem. Efêmero por natureza — pode ser criado, parado e destruído a qualquer momento. Criado por `docker run`. |
-| **📄 Dockerfile** | Arquivo texto com instruções para construir uma imagem. Cada instrução (`FROM`, `COPY`, `RUN`) cria uma camada no sistema de arquivos. |
-| **🚫 .dockerignore** | Exclui arquivos do contexto de build (como `.git`, `node_modules`, `.env`). Semelhante ao `.gitignore`. |
-| **💾 Volume** | Mecanismo de persistência que sobrevive à destruição do contêiner. **Volume nomeado** para produção e **Bind mount** para desenvolvimento. |
-| **🌐 Rede** | Permite comunicação isolada entre contêineres via DNS interno. Contêineres na mesma rede se encontram **pelo nome** (sem precisar saber IPs). |
-| **🐙 Docker Compose** | Orquestra múltiplos contêineres com um único arquivo YAML. Define serviços, redes, volumes e dependências. Um comando para subir tudo: `docker compose up -d`. |
+| **🖼️ Image** | Immutable, read-only template. Contains everything to run an application: OS, runtime, libs, and code. Created by `docker build` from a `Dockerfile`. |
+| **📦 Container** | Running instance of an image. Ephemeral by nature — can be created, stopped, and destroyed at any time. Created by `docker run`. |
+| **📄 Dockerfile** | Text file with instructions to build an image. Each instruction (`FROM`, `COPY`, `RUN`) creates a layer in the filesystem. |
+| **🚫 .dockerignore** | Excludes files from the build context (like `.git`, `node_modules`, `.env`). Similar to `.gitignore`. |
+| **💾 Volume** | Persistence mechanism that survives container destruction. **Named volume** for production and **Bind mount** for development. |
+| **🌐 Network** | Allows isolated communication between containers via internal DNS. Containers on the same network find each other **by name** (no need to know IPs). |
+| **🐙 Docker Compose** | Orchestrates multiple containers with a single YAML file. Defines services, networks, volumes, and dependencies. One command to start everything: `docker compose up -d`. |
 
 ---
 
-## 📝 Cheatsheet Rápido
+## 📝 Quick Cheatsheet
 
 ```bash
-# ── Contêineres ──
-docker run -d --name app -p 8000:8000 imagem:tag   # Criar e executar
-docker ps                                           # Listar em execução
-docker ps -a                                        # Listar todos
-docker logs -f app                                  # Ver logs (tempo real)
-docker exec -it app bash                            # Entrar no contêiner
-docker stop app                                     # Parar
-docker rm -f app                                    # Remover
+# ── Containers ──
+docker run -d --name app -p 8000:8000 image:tag   # Create and run
+docker ps                                           # List running
+docker ps -a                                        # List all
+docker logs -f app                                  # View logs (real-time)
+docker exec -it app bash                            # Enter container
+docker stop app                                     # Stop
+docker rm -f app                                    # Remove
 
-# ── Imagens ──
-docker build -t nome:tag .                          # Construir
-docker images                                       # Listar
-docker rmi nome:tag                                 # Remover
+# ── Images ──
+docker build -t name:tag .                          # Build
+docker images                                       # List
+docker rmi name:tag                                 # Remove
 
 # ── Volumes ──
-docker volume ls                                    # Listar
-docker volume inspect nome                          # Detalhes
-docker volume prune                                 # ⚠️ Remover não usados
+docker volume ls                                    # List
+docker volume inspect name                          # Details
+docker volume prune                                 # ⚠️ Remove unused
 
-# ── Redes ──
-docker network create minha-rede                    # Criar
-docker network ls                                   # Listar
-docker network inspect minha-rede                   # Detalhes
+# ── Networks ──
+docker network create my-network                    # Create
+docker network ls                                   # List
+docker network inspect my-network                   # Details
 
 # ── Compose ──
-docker compose up -d                                # Subir tudo
-docker compose up -d --build                        # Subir + rebuild
-docker compose down                                 # Parar (mantém volumes)
-docker compose down -v                              # ⚠️ Parar + remover volumes
-docker compose logs -f [serviço]                    # Logs
-docker compose exec serviço bash                    # Entrar em serviço
+docker compose up -d                                # Start everything
+docker compose up -d --build                        # Start + rebuild
+docker compose down                                 # Stop (keeps volumes)
+docker compose down -v                              # ⚠️ Stop + remove volumes
+docker compose logs -f [service]                    # Logs
+docker compose exec service bash                    # Enter service
 
-# ── Limpeza ──
-docker system df                                    # Uso de disco
-docker system prune -a                              # ⚠️ Limpar tudo sem uso
+# ── Cleanup ──
+docker system df                                    # Disk usage
+docker system prune -a                              # ⚠️ Clean everything unused
 ```
 
 ---
 
-## 📚 Referências
+## 📚 References
 
 - [Docker Documentation — Getting Started](https://docs.docker.com/get-started/)
 - [Dockerfile Reference](https://docs.docker.com/reference/dockerfile/)
 - [Docker Compose File Reference](https://docs.docker.com/compose/compose-file/)
 - [Docker Hub — Official Images](https://hub.docker.com/search?image_filter=official)
-- Kane, S. P.; Matthias, K. **Docker: Up & Running**. 3ª ed. O'Reilly Media, 2023.
+- Kane, S. P.; Matthias, K. **Docker: Up & Running**. 3rd ed. O'Reilly Media, 2023.
 
 ---
 
-## 📄 Licença
+## 📄 License
 
-Este material é de uso educacional. Criado para a disciplina de **Ciência de Dados para Negócios** — UFPB.
+This material is for educational use. Created for the **Data Science for Business** course — UFPB.
 
 ---
 
-> **🐳 Contêineres são o novo padrão. Domine o Docker e domine o deploy moderno.**
+> **🐳 Containers are the new standard. Master Docker and master modern deployment.**
