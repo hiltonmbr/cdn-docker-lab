@@ -1,29 +1,29 @@
 # ╔══════════════════════════════════════════════════════════════╗
 # ║  Docker Compose — Lab 03: Fullstack (API + PostgreSQL)     ║
 # ║                                                            ║
-# ║  Demonstra:                                                ║
-# ║  • Build de imagem customizada no Compose                  ║
-# ║  • Comunicação entre contêineres via DNS (nome do serviço) ║
-# ║  • Volumes para persistência de dados                      ║
-# ║  • depends_on com healthcheck                              ║
-# ║  • Profiles para serviços opcionais (pgAdmin)              ║
+# ║  Demonstrates:                                             ║
+# ║  • Custom image build in Compose                           ║
+# ║  • Container-to-container communication via DNS (service)  ║
+# ║  • Volumes for data persistence                            ║
+# ║  • depends_on with healthcheck                             ║
+# ║  • Profiles for optional services (pgAdmin)                ║
 # ╚══════════════════════════════════════════════════════════════╝
 
 services:
 
-  # ── Banco de Dados ──
+  # ── Database ──
   postgres:
     image: postgres:16
     container_name: lab03-postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: segredo
+      POSTGRES_PASSWORD: secret
       POSTGRES_DB: dockerlab
     volumes:
-      # Volume nomeado: dados persistem entre docker compose down/up
+      # Named volume: data persists between docker compose down/up
       - pgdata:/var/lib/postgresql/data
     ports:
-      # Expor porta para ferramentas externas (DBeaver, psql local)
+      # Expose port for external tools (DBeaver, local psql)
       - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -32,29 +32,29 @@ services:
       retries: 5
     restart: unless-stopped
 
-  # ── API Python (imagem construída localmente) ──
+  # ── Python API (locally built image) ──
   api:
     build:
-      context: ./api                    # Diretório com Dockerfile + código
+      context: ./api                    # Directory with Dockerfile + code
       dockerfile: Dockerfile
     container_name: lab03-api
     ports:
       - "8000:8000"
     environment:
-      # "postgres" aqui é o NOME DO SERVIÇO acima!
-      # O Docker Compose cria DNS interno automaticamente.
+      # "postgres" here is the SERVICE NAME above!
+      # Docker Compose creates internal DNS automatically.
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: dockerlab
       DB_USER: postgres
-      DB_PASSWORD: segredo
+      DB_PASSWORD: secret
     depends_on:
       postgres:
-        condition: service_healthy      # Espera o banco estar PRONTO
+        condition: service_healthy      # Waits for the database to be READY
     restart: unless-stopped
 
-  # ── pgAdmin (interface web para o PostgreSQL) ──
-  # Profile "tools": só sobe se solicitado explicitamente
+  # ── pgAdmin (web interface for PostgreSQL) ──
+  # Profile "tools": only starts if explicitly requested
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: lab03-pgadmin
@@ -67,9 +67,9 @@ services:
       postgres:
         condition: service_healthy
     profiles:
-      - tools                          # Só sobe com --profile tools
+      - tools                          # Only starts with --profile tools
 
-# ── Volumes Nomeados ──
+# ── Named Volumes ──
 volumes:
   pgdata:
-    # driver: local  ← padrão, pode omitir
+    # driver: local  ← default, can omit

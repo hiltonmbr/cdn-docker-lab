@@ -1,44 +1,44 @@
 # 🧪 Lab 03 — Docker Compose Fullstack
 
-> **Objetivo:** Orquestrar um ambiente completo com múltiplos serviços usando Docker Compose: uma API Python customizada, um banco PostgreSQL e opcionalmente o pgAdmin.
+> **Objective:** Orchestrate a complete environment with multiple services using Docker Compose: a custom Python API, a PostgreSQL database, and optionally pgAdmin.
 
-> **Pré-requisito:** [Lab 01](../lab-01-hello-docker/README.md) e [Lab 02](../lab-02-api-python/README.md) completados.
+> **Prerequisite:** [Lab 01](../lab-01-hello-docker/README.md) and [Lab 02](../lab-02-python-api/README.md) completed.
 
-> **Tempo estimado:** 30 minutos
-
----
-
-## 📋 O que você vai praticar
-
-- [x] Definir múltiplos serviços em um `docker-compose.yml`
-- [x] Combinar imagem pronta (PostgreSQL) com imagem customizada (API Python)
-- [x] Comunicação entre contêineres via DNS interno
-- [x] Persistência de dados com volumes nomeados
-- [x] `depends_on` com `healthcheck`
-- [x] Profiles para serviços opcionais
+> **Estimated time:** 30 minutes
 
 ---
 
-## 📁 Estrutura deste Lab
+## 📋 What you will practice
+
+- [x] Define multiple services in a `docker-compose.yml`
+- [x] Combine a ready-made image (PostgreSQL) with a custom image (Python API)
+- [x] Communication between containers via internal DNS
+- [x] Data persistence with named volumes
+- [x] `depends_on` with `healthcheck`
+- [x] Profiles for optional services
+
+---
+
+## 📁 Lab Structure
 
 ```
 lab-03-compose-fullstack/
 ├── api/
-│   ├── app.py              ← API FastAPI com CRUD de tarefas
-│   ├── requirements.txt    ← Dependências (FastAPI + psycopg2)
-│   └── Dockerfile          ← Receita para a imagem da API
-├── docker-compose.yml      ← Orquestração dos 3 serviços
-└── README.md               ← Você está aqui
+│   ├── app.py              ← FastAPI with task CRUD
+│   ├── requirements.txt    ← Dependencies (FastAPI + psycopg2)
+│   └── Dockerfile          ← Recipe for the API image
+├── docker-compose.yml      ← Orchestration of the 3 services
+└── README.md               ← You are here
 ```
 
 ---
 
-## 🏗️ Arquitetura
+## 🏗️ Architecture
 
 ```
-  Internet / Navegador
+  Internet / Browser
          │
-         ├── http://localhost:8000 ──────► API Python (FastAPI)
+         ├── http://localhost:8000 ──────► Python API (FastAPI)
          │                                     │
          │                               DNS: "postgres"
          │                                     │
@@ -46,61 +46,61 @@ lab-03-compose-fullstack/
          │                                PostgreSQL 16
          │                                (volume: pgdata)
          │
-         └── http://localhost:5050 ──────► pgAdmin (opcional)
-                                               │
-                                         DNS: "postgres"
-                                               │
-                                               ▼
-                                          PostgreSQL 16
+         └── http://localhost:5050 ──────► pgAdmin (optional)
+                                                │
+                                          DNS: "postgres"
+                                                │
+                                                ▼
+                                           PostgreSQL 16
 ```
 
-**Pontos-chave:**
-- A API se conecta ao PostgreSQL usando `postgres` como hostname (nome do serviço no Compose)
-- O PostgreSQL persiste dados em um volume nomeado (`pgdata`)
-- O pgAdmin é **opcional** — só sobe com `--profile tools`
+**Key points:**
+- The API connects to PostgreSQL using `postgres` as hostname (service name in Compose)
+- PostgreSQL persists data in a named volume (`pgdata`)
+- pgAdmin is **optional** — only starts with `--profile tools`
 
 ---
 
-## 🔬 Passo 1 — Entender o `docker-compose.yml`
+## 🔬 Step 1 — Understand `docker-compose.yml`
 
-Abra o [docker-compose.yml](docker-compose.yml) e note:
+Open the [docker-compose.yml](docker-compose.yml) and note:
 
-| Serviço | Origem | Porta | Função |
+| Service | Source | Port | Function |
 |---|---|---|---|
-| `postgres` | Imagem do Hub (`postgres:16`) | 5432 | Banco de dados |
-| `api` | Build local (`./api/Dockerfile`) | 8000 | API REST com CRUD |
-| `pgadmin` | Imagem do Hub (`dpage/pgadmin4`) | 5050 | UI web para o banco |
+| `postgres` | Hub image (`postgres:16`) | 5432 | Database |
+| `api` | Local build (`./api/Dockerfile`) | 8000 | REST API with CRUD |
+| `pgadmin` | Hub image (`dpage/pgadmin4`) | 5050 | Web UI for the database |
 
-### DNS Interno — A Magia do Compose
+### Internal DNS — The Magic of Compose
 
-Na API, a conexão com o banco usa:
+In the API, the database connection uses:
 
 ```python
-DB_HOST = os.getenv("DB_HOST", "postgres")  # ← Nome do serviço!
+DB_HOST = os.getenv("DB_HOST", "postgres")  # ← Service name!
 ```
 
-E no `docker-compose.yml`:
+And in `docker-compose.yml`:
 
 ```yaml
 environment:
-  DB_HOST: postgres    # ← Igual ao nome do serviço "postgres:"
+  DB_HOST: postgres    # ← Same as the service name "postgres:"
 ```
 
-O Docker Compose cria uma rede automaticamente e registra cada serviço no DNS interno. Assim, `postgres` resolve para o IP do contêiner do PostgreSQL, sem você precisar saber qual é.
+Docker Compose automatically creates a network and registers each service in the internal DNS. Thus, `postgres` resolves to the PostgreSQL container's IP, without you needing to know what it is.
 
 ---
 
-## 🔬 Passo 2 — Subir o Ambiente
+## 🔬 Step 2 — Start the Environment
 
 ```bash
-# Navegue até o diretório deste lab
+# Navigate to this lab's directory
 cd labs/lab-03-compose-fullstack
 
-# Subir todos os serviços (constrói a imagem da API automaticamente)
+# Start all services (builds the API image automatically)
 docker compose up -d
 ```
 
-**Saída esperada:**
+**Expected output:**
 
 ```
 [+] Building 12.5s (10/10) FINISHED
@@ -111,13 +111,13 @@ docker compose up -d
  ✔ Container lab03-api                       Started
 ```
 
-### Verificar
+### Verify
 
 ```bash
-# Ver serviços em execução
+# View running services
 docker compose ps
 
-# Saída esperada:
+# Expected output:
 # NAME             SERVICE    STATUS    PORTS
 # lab03-postgres   postgres   running   0.0.0.0:5432->5432/tcp
 # lab03-api        api        running   0.0.0.0:8000->8000/tcp
@@ -125,155 +125,155 @@ docker compose ps
 
 ---
 
-## 🔬 Passo 3 — Testar a API
+## 🔬 Step 3 — Test the API
 
 ### Via `curl`
 
 ```bash
-# Página inicial
+# Home page
 curl http://localhost:8000
-# → {"mensagem":"🐳 API Fullstack — Docker Compose Lab", ...}
+# → {"message":"🐳 Fullstack API — Docker Compose Lab", ...}
 
-# Listar tarefas (3 tarefas de exemplo já existem!)
-curl http://localhost:8000/tarefas
-# → {"total":3, "tarefas":[{"id":1,"titulo":"Estudar Docker",...}, ...]}
+# List tasks (3 example tasks already exist!)
+curl http://localhost:8000/tasks
+# → {"total":3, "tasks":[{"id":1,"title":"Study Docker",...}, ...]}
 
-# Criar nova tarefa
-curl -X POST http://localhost:8000/tarefas \
+# Create a new task
+curl -X POST http://localhost:8000/tasks \
   -H "Content-Type: application/json" \
-  -d '{"titulo": "Dominar Docker Compose"}'
-# → {"mensagem":"Tarefa criada com sucesso! ✅", ...}
+  -d '{"title": "Master Docker Compose"}'
+# → {"message":"Task created successfully! ✅", ...}
 
-# Marcar tarefa como concluída
-curl -X PATCH http://localhost:8000/tarefas/1/concluir
-# → {"mensagem":"Tarefa 'Estudar Docker' concluída! 🎉", ...}
+# Mark task as completed
+curl -X PATCH http://localhost:8000/tasks/1/complete
+# → {"message":"Task 'Study Docker' completed! 🎉", ...}
 
-# Verificar saúde (API + banco)
+# Check health (API + database)
 curl http://localhost:8000/health
 # → {"status":"healthy","database":"connected", ...}
 ```
 
-### Via Navegador
+### Via Browser
 
-- **Documentação interativa:** http://localhost:8000/docs
+- **Interactive documentation:** http://localhost:8000/docs
 - **Health check:** http://localhost:8000/health
 
 ---
 
-## 🔬 Passo 4 — Testar Persistência de Dados
+## 🔬 Step 4 — Test Data Persistence
 
-Este é o teste mais importante: os dados sobrevivem à destruição dos contêineres?
+This is the most important test: does data survive container destruction?
 
 ```bash
-# 1. Criar uma tarefa personalizada
-curl -X POST http://localhost:8000/tarefas \
+# 1. Create a custom task
+curl -X POST http://localhost:8000/tasks \
   -H "Content-Type: application/json" \
-  -d '{"titulo": "Tarefa que deve sobreviver!"}'
+  -d '{"title": "Task that must survive!"}'
 
-# 2. Verificar que existe
-curl http://localhost:8000/tarefas
-# → Total: 5 (3 originais + "Dominar Docker Compose" + "Tarefa que deve sobreviver!")
+# 2. Verify it exists
+curl http://localhost:8000/tasks
+# → Total: 5 (3 originals + "Master Docker Compose" + "Task that must survive!")
 
-# 3. DESTRUIR todos os contêineres (mas NÃO os volumes!)
+# 3. DESTROY all containers (but NOT the volumes!)
 docker compose down
 
-# 4. Verificar: contêineres foram removidos
+# 4. Verify: containers were removed
 docker compose ps
-# → (vazio)
+# → (empty)
 
-# 5. Subir novamente
+# 5. Start again
 docker compose up -d
 
-# 6. OS DADOS PERSISTIRAM! 🎉
-curl http://localhost:8000/tarefas
-# → Total: 5 — mesmos dados de antes!
+# 6. THE DATA PERSISTED! 🎉
+curl http://localhost:8000/tasks
+# → Total: 5 — same data as before!
 ```
 
-> 💡 **Por que funciona:** Os dados do PostgreSQL estão no volume `pgdata`, que sobrevive ao `docker compose down`. Apenas `docker compose down -v` (com a flag `-v`) removeria os volumes.
+> 💡 **Why it works:** PostgreSQL's data is in the `pgdata` volume, which survives `docker compose down`. Only `docker compose down -v` (with the `-v` flag) would remove the volumes.
 
 ---
 
-## 🔬 Passo 5 — pgAdmin (Opcional)
+## 🔬 Step 5 — pgAdmin (Optional)
 
-O pgAdmin é uma interface web para gerenciar o PostgreSQL. Está configurado com um `profile`:
+pgAdmin is a web interface for managing PostgreSQL. It is configured with a `profile`:
 
 ```bash
-# Subir incluindo o pgAdmin
+# Start including pgAdmin
 docker compose --profile tools up -d
 ```
 
-### Acessar
+### Access
 
-1. Abra: **http://localhost:5050**
+1. Open: **http://localhost:5050**
 2. Login: `admin@dockerlab.com` / `admin`
-3. Clique em **"Add New Server"**
-4. Na aba **General**: Name = `Docker Lab`
-5. Na aba **Connection**:
-   - Host: `postgres` (nome do serviço no Compose!)
+3. Click **"Add New Server"**
+4. In the **General** tab: Name = `Docker Lab`
+5. In the **Connection** tab:
+   - Host: `postgres` (service name in Compose!)
    - Port: `5432`
    - Username: `postgres`
-   - Password: `segredo`
-6. Clique **Save**
+   - Password: `secret`
+6. Click **Save**
 
-Agora você pode visualizar tabelas, executar queries e gerenciar o banco via interface gráfica! 🎉
+Now you can view tables, run queries, and manage the database through a graphical interface! 🎉
 
 ---
 
-## 🔬 Passo 6 — Ver Logs
+## 🔬 Step 6 — View Logs
 
 ```bash
-# Logs de todos os serviços
+# Logs from all services
 docker compose logs
 
-# Apenas da API, em tempo real
+# API only, in real-time
 docker compose logs -f api
 
-# Apenas do PostgreSQL
+# PostgreSQL only
 docker compose logs postgres
 ```
 
 ---
 
-## 🔬 Passo 7 — Rebuild após Mudanças
+## 🔬 Step 7 — Rebuild After Changes
 
-Se você alterar o código da API (`api/app.py`) ou o Dockerfile:
+If you change the API code (`api/app.py`) or the Dockerfile:
 
 ```bash
-# Reconstruir e reiniciar
+# Rebuild and restart
 docker compose up -d --build
 
-# Ou rebuild apenas da API
+# Or rebuild only the API
 docker compose build api
 docker compose up -d
 ```
 
 ---
 
-## 🧹 Limpeza
+## 🧹 Cleanup
 
 ```bash
-# Parar tudo (mantém os dados no volume)
+# Stop everything (keeps data in the volume)
 docker compose down
 
-# Parar tudo E remover os dados do banco (⚠️ irreversível!)
+# Stop everything AND remove database data (⚠️ irreversible!)
 # docker compose down -v
 ```
 
 ---
 
-## ✅ O que aprendemos
+## ✅ What we learned
 
-| Conceito | Detalhe |
+| Concept | Detail |
 |---|---|
-| `docker compose up -d` | Sobe todos os serviços em background |
-| `docker compose down` | Para tudo, mas mantém volumes |
-| `build: context: ./api` | Compila imagem customizada no Compose |
-| DNS interno | Serviços se encontram pelo nome (`postgres`) |
-| `depends_on + healthcheck` | API espera o banco estar pronto |
-| `profiles` | Serviços opcionais (`--profile tools`) |
-| Volumes nomeados | Dados persistem entre `down`/`up` |
-| `docker compose logs -f` | Ver logs em tempo real |
+| `docker compose up -d` | Starts all services in background |
+| `docker compose down` | Stops everything, keeps volumes |
+| `build: context: ./api` | Compiles custom image in Compose |
+| Internal DNS | Services find each other by name (`postgres`) |
+| `depends_on + healthcheck` | API waits for the database to be ready |
+| `profiles` | Optional services (`--profile tools`) |
+| Named volumes | Data persists between `down`/`up` |
+| `docker compose logs -f` | View logs in real-time |
 
 ---
 
-**← Anterior:** [Lab 02 — API Python](../lab-02-api-python/README.md) | **Próximo:** [Lab 04 — Volumes e Redes](../lab-04-volumes-e-redes/README.md) →
+**← Previous:** [Lab 02 — Python API](../lab-02-python-api/README.md) | **Next:** [Lab 04 — Volumes and Networks](../lab-04-volumes-and-networks/README.md) →

@@ -1,0 +1,75 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  Docker Compose — Lab 04: Volumes and Networks Practice    ║
+# ║                                                            ║
+# ║  PostgreSQL + Redis with persistent volumes and custom     ║
+# ║  network. Focus: testing persistence and isolation.        ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+services:
+
+  # ── PostgreSQL with Persistent Volume ──
+  postgres:
+    image: postgres:16
+    container_name: lab04-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: lab2026
+      POSTGRES_DB: lab_volumes
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Redis with Persistent Volume ──
+  redis:
+    image: redis:7-alpine
+    container_name: lab04-redis
+    # Enable Redis persistence (AOF + RDB)
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ── Diagnostic tool (Alpine with utilities) ──
+  # Use to test DNS, ping, and service connectivity
+  diagnostico:
+    image: alpine:3.20
+    container_name: lab04-diagnostico
+    command: sleep infinity
+    networks:
+      - backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+# ── Named Volumes ──
+volumes:
+  pgdata:
+    name: lab04-pgdata        # Explicit name (avoids directory prefix)
+  redis-data:
+    name: lab04-redis-data
+
+# ── Networks ──
+networks:
+  backend:
+    name: lab04-backend       # Explicit name
+    driver: bridge

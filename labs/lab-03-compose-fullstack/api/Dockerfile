@@ -1,11 +1,11 @@
 # ╔══════════════════════════════════════════════════════════╗
-# ║  Dockerfile — API Fullstack (Lab 03)                   ║
+# ║  Dockerfile — Fullstack API (Lab 03)                   ║
 # ╚══════════════════════════════════════════════════════════╝
 
 FROM python:3.12-slim
 
-LABEL maintainer="docker-lab@exemplo.com"
-LABEL description="API Fullstack conectada ao PostgreSQL"
+LABEL maintainer="docker-lab@example.com"
+LABEL description="Fullstack API connected to PostgreSQL"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -13,11 +13,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Dependências primeiro (cache-friendly)
+# Dependencies first (cache-friendly)
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Código da aplicação
+# Application code
 COPY app.py .
 
 EXPOSE ${APP_PORT}

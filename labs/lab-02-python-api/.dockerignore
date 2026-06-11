@@ -1,0 +1,34 @@
+# ═══════════════════════════════════════════════════
+# .dockerignore — Lab 02: Python API
+# ═══════════════════════════════════════════════════
+# Excludes unnecessary files from the build context.
+# Without this file, Docker would send EVERYTHING to the daemon,
+# including .git, __pycache__, and venv — bloating the image.
+
+# Version control
+.git
+.gitignore
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment (dependencies are installed by Dockerfile)
+venv/
+.venv/
+
+# Environment variables (passwords!)
+.env
+
+# Documentation
+*.md
+LICENSE
+
+# IDE
+.vscode/
+.idea/
+
+# Docker (avoid recursive confusion)
+Dockerfile
+docker-compose*.yml

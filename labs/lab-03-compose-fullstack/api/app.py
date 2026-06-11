@@ -1,9 +1,9 @@
 """
-🐳 Docker Lab — API Fullstack (Lab 03)
+🐳 Docker Lab — Fullstack API (Lab 03)
 =======================================
 
-API FastAPI conectada ao PostgreSQL via Docker Compose.
-Demonstra comunicação entre contêineres via DNS interno.
+FastAPI connected to PostgreSQL via Docker Compose.
+Demonstrates container-to-container communication via internal DNS.
 """
 
 import os
@@ -14,33 +14,33 @@ from http import HTTPStatus
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
-# ── Tentativa de conexão com PostgreSQL ──
-# psycopg2 é o driver PostgreSQL mais usado em Python
+# ── PostgreSQL connection attempt ──
+# psycopg2 is the most widely used PostgreSQL driver in Python
 import psycopg2
 from psycopg2.extras import RealDictCursor
 
 # ═══════════════════════════════════════════════════════
-# Configuração via variáveis de ambiente
+# Configuration via environment variables
 # ═══════════════════════════════════════════════════════
-DB_HOST = os.getenv("DB_HOST", "postgres")          # Nome do serviço no Compose!
+DB_HOST = os.getenv("DB_HOST", "postgres")          # Service name in Compose!
 DB_PORT = os.getenv("DB_PORT", "5432")
 DB_NAME = os.getenv("DB_NAME", "dockerlab")
 DB_USER = os.getenv("DB_USER", "postgres")
-DB_PASSWORD = os.getenv("DB_PASSWORD", "segredo")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "secret")
 APP_PORT = int(os.getenv("APP_PORT", "8000"))
 
 # ═══════════════════════════════════════════════════════
-# Aplicação
+# Application
 # ═══════════════════════════════════════════════════════
 app = FastAPI(
-    title="Docker Lab — API Fullstack",
+    title="Docker Lab — Fullstack API",
     version="1.0.0",
-    description="API conectada ao PostgreSQL via Docker Compose",
+    description="API connected to PostgreSQL via Docker Compose",
 )
 
 
 def get_db_connection():
-    """Cria uma conexão com o PostgreSQL."""
+    """Creates a connection to PostgreSQL."""
     return psycopg2.connect(
         host=DB_HOST,
         port=DB_PORT,
@@ -52,44 +52,44 @@ def get_db_connection():
 
 
 def wait_for_db(max_retries: int = 10, delay: int = 2):
-    """Aguarda o PostgreSQL estar pronto (retry com backoff)."""
+    """Waits for PostgreSQL to be ready (retry with backoff)."""
     for attempt in range(1, max_retries + 1):
         try:
             conn = get_db_connection()
             conn.close()
-            print(f"✅ PostgreSQL conectado na tentativa {attempt}")
+            print(f"✅ PostgreSQL connected on attempt {attempt}")
             return True
         except psycopg2.OperationalError:
-            print(f"⏳ Aguardando PostgreSQL... tentativa {attempt}/{max_retries}")
+            print(f"⏳ Waiting for PostgreSQL... attempt {attempt}/{max_retries}")
             time.sleep(delay)
-    raise RuntimeError("❌ Não foi possível conectar ao PostgreSQL")
+    raise RuntimeError("❌ Could not connect to PostgreSQL")
 
 
 def init_db():
-    """Cria a tabela de tarefas se não existir."""
+    """Creates the tasks table if it doesn't exist."""
     conn = get_db_connection()
     cur = conn.cursor()
     cur.execute("""
-        CREATE TABLE IF NOT EXISTS tarefas (
+        CREATE TABLE IF NOT EXISTS tasks (
             id SERIAL PRIMARY KEY,
-            titulo VARCHAR(200) NOT NULL,
-            concluida BOOLEAN DEFAULT FALSE,
-            criada_em TIMESTAMP DEFAULT NOW()
+            title VARCHAR(200) NOT NULL,
+            completed BOOLEAN DEFAULT FALSE,
+            created_at TIMESTAMP DEFAULT NOW()
         );
     """)
-    # Inserir dados de exemplo se a tabela estiver vazia
-    cur.execute("SELECT COUNT(*) as total FROM tarefas;")
+    # Insert example data if the table is empty
+    cur.execute("SELECT COUNT(*) as total FROM tasks;")
     if cur.fetchone()["total"] == 0:
         cur.execute("""
-            INSERT INTO tarefas (titulo) VALUES
-                ('Estudar Docker'),
-                ('Criar um Dockerfile'),
-                ('Montar um docker-compose.yml');
+            INSERT INTO tasks (title) VALUES
+                ('Study Docker'),
+                ('Create a Dockerfile'),
+                ('Set up a docker-compose.yml');
         """)
     conn.commit()
     cur.close()
     conn.close()
-    print("✅ Banco de dados inicializado")
+    print("✅ Database initialized")
 
 
 # ═══════════════════════════════════════════════════════
@@ -97,7 +97,7 @@ def init_db():
 # ═══════════════════════════════════════════════════════
 @app.on_event("startup")
 def startup():
-    """Aguarda o banco e inicializa a tabela."""
+    """Waits for the database and initializes the table."""
     wait_for_db()
     init_db()
 
@@ -105,14 +105,14 @@ def startup():
 # ═══════════════════════════════════════════════════════
 # Endpoints
 # ═══════════════════════════════════════════════════════
-@app.get("/", summary="Página inicial")
+@app.get("/", summary="Home page")
 def root():
     return {
-        "mensagem": "🐳 API Fullstack — Docker Compose Lab",
+        "message": "🐳 Fullstack API — Docker Compose Lab",
         "endpoints": {
-            "listar_tarefas": "GET /tarefas",
-            "criar_tarefa": "POST /tarefas",
-            "concluir_tarefa": "PATCH /tarefas/{id}/concluir",
+            "list_tasks": "GET /tasks",
+            "create_task": "POST /tasks",
+            "complete_task": "PATCH /tasks/{id}/complete",
             "health": "GET /health",
             "docs": "GET /docs",
         },
@@ -121,7 +121,7 @@ def root():
 
 @app.get("/health", summary="Health check")
 def health():
-    """Verifica se a API e o banco estão saudáveis."""
+    """Checks if the API and database are healthy."""
     try:
         conn = get_db_connection()
         cur = conn.cursor()
@@ -143,97 +143,97 @@ def health():
         )
 
 
-@app.get("/tarefas", summary="Listar todas as tarefas")
-def listar_tarefas():
-    """Retorna todas as tarefas do banco de dados."""
+@app.get("/tasks", summary="List all tasks")
+def list_tasks():
+    """Returns all tasks from the database."""
     conn = get_db_connection()
     cur = conn.cursor()
-    cur.execute("SELECT * FROM tarefas ORDER BY id;")
-    tarefas = cur.fetchall()
+    cur.execute("SELECT * FROM tasks ORDER BY id;")
+    tasks = cur.fetchall()
     cur.close()
     conn.close()
     return {
-        "total": len(tarefas),
-        "tarefas": [
+        "total": len(tasks),
+        "tasks": [
             {
                 "id": t["id"],
-                "titulo": t["titulo"],
-                "concluida": t["concluida"],
-                "criada_em": t["criada_em"].isoformat() if t["criada_em"] else None,
+                "title": t["title"],
+                "completed": t["completed"],
+                "created_at": t["created_at"].isoformat() if t["created_at"] else None,
             }
-            for t in tarefas
+            for t in tasks
         ],
     }
 
 
-@app.post("/tarefas", status_code=HTTPStatus.CREATED, summary="Criar nova tarefa")
-def criar_tarefa(payload: dict):
+@app.post("/tasks", status_code=HTTPStatus.CREATED, summary="Create new task")
+def create_task(payload: dict):
     """
-    Cria uma nova tarefa.
+    Creates a new task.
 
-    Envie: `{"titulo": "Minha nova tarefa"}`
+    Send: `{"title": "My new task"}`
     """
-    titulo = payload.get("titulo")
-    if not titulo:
+    title = payload.get("title")
+    if not title:
         raise HTTPException(
             status_code=HTTPStatus.BAD_REQUEST,
-            detail="Campo 'titulo' é obrigatório",
+            detail="Field 'title' is required",
         )
 
     conn = get_db_connection()
     cur = conn.cursor()
     cur.execute(
-        "INSERT INTO tarefas (titulo) VALUES (%s) RETURNING id, titulo, concluida, criada_em;",
-        (titulo,),
+        "INSERT INTO tasks (title) VALUES (%s) RETURNING id, title, completed, created_at;",
+        (title,),
     )
-    tarefa = cur.fetchone()
+    task = cur.fetchone()
     conn.commit()
     cur.close()
     conn.close()
 
     return {
-        "mensagem": "Tarefa criada com sucesso! ✅",
-        "tarefa": {
-            "id": tarefa["id"],
-            "titulo": tarefa["titulo"],
-            "concluida": tarefa["concluida"],
-            "criada_em": tarefa["criada_em"].isoformat() if tarefa["criada_em"] else None,
+        "message": "Task created successfully! ✅",
+        "task": {
+            "id": task["id"],
+            "title": task["title"],
+            "completed": task["completed"],
+            "created_at": task["created_at"].isoformat() if task["created_at"] else None,
         },
     }
 
 
-@app.patch("/tarefas/{tarefa_id}/concluir", summary="Marcar tarefa como concluída")
-def concluir_tarefa(tarefa_id: int):
-    """Marca uma tarefa como concluída."""
+@app.patch("/tasks/{task_id}/complete", summary="Mark task as completed")
+def complete_task(task_id: int):
+    """Marks a task as completed."""
     conn = get_db_connection()
     cur = conn.cursor()
     cur.execute(
-        "UPDATE tarefas SET concluida = TRUE WHERE id = %s RETURNING id, titulo, concluida;",
-        (tarefa_id,),
+        "UPDATE tasks SET completed = TRUE WHERE id = %s RETURNING id, title, completed;",
+        (task_id,),
     )
-    tarefa = cur.fetchone()
+    task = cur.fetchone()
     conn.commit()
     cur.close()
     conn.close()
 
-    if not tarefa:
+    if not task:
         raise HTTPException(
             status_code=HTTPStatus.NOT_FOUND,
-            detail=f"Tarefa {tarefa_id} não encontrada",
+            detail=f"Task {task_id} not found",
         )
 
     return {
-        "mensagem": f"Tarefa '{tarefa['titulo']}' concluída! 🎉",
-        "tarefa": dict(tarefa),
+        "message": f"Task '{task['title']}' completed! 🎉",
+        "task": dict(task),
     }
 
 
 # ═══════════════════════════════════════════════════════
-# Execução
+# Execution
 # ═══════════════════════════════════════════════════════
 if __name__ == "__main__":
     import uvicorn
 
-    print(f"🚀 Iniciando API na porta {APP_PORT}")
-    print(f"📦 Banco: {DB_HOST}:{DB_PORT}/{DB_NAME}")
+    print(f"🚀 Starting API on port {APP_PORT}")
+    print(f"📦 Database: {DB_HOST}:{DB_PORT}/{DB_NAME}")
     uvicorn.run(app, host="0.0.0.0", port=APP_PORT)
