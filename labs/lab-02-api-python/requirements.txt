@@ -1,8 +1,0 @@
-# ═══════════════════════════════════════════════════
-# requirements.txt — Dependências da API
-# ═══════════════════════════════════════════════════
-# Versões pinadas para garantir reprodutibilidade
-# (nunca use versões flutuantes em produção!)
-
-fastapi==0.115.0
-uvicorn[standard]==0.34.0

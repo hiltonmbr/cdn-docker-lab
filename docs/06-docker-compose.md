@@ -1,55 +1,55 @@
 # 📖 06 — Docker Compose
 
-> **Objetivo:** Dominar o Docker Compose para orquestrar ambientes multi-contêiner com um único arquivo YAML e um único comando.
+> **Objective:** Master Docker Compose to orchestrate multi-container environments with a single YAML file and a single command.
 
 ---
 
-## 🤯 O Problema: Multi-Contêiner Manual
+## 🤯 The Problem: Manual Multi-Container
 
-No mundo real, uma aplicação raramente é um contêiner sozinho. Um projeto típico envolve:
+In the real world, an application is rarely a single container. A typical project involves:
 
-- **PostgreSQL** (banco de dados)
+- **PostgreSQL** (database)
 - **Redis** (cache)
-- **API Python** (backend)
-- **pgAdmin** (gerenciamento do banco)
+- **Python API** (backend)
+- **pgAdmin** (database management)
 
-Para subir tudo manualmente, você precisaria de **quatro comandos `docker run`**, cada um com uma dúzia de flags:
+To start everything manually, you would need **four `docker run` commands**, each with a dozen flags:
 
 ```bash
-# 😵 Fazer isso toda vez? Não, obrigado.
-docker network create minha-rede
+# 😵 Do this every time? No, thanks.
+docker network create my-network
 
-docker run -d --name postgres --network minha-rede \
-  -e POSTGRES_PASSWORD=segredo -e POSTGRES_DB=projeto \
+docker run -d --name postgres --network my-network \
+  -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=project \
   -v pgdata:/var/lib/postgresql/data postgres:16
 
-docker run -d --name redis --network minha-rede redis:7-alpine
+docker run -d --name redis --network my-network redis:7-alpine
 
-docker run -d --name api --network minha-rede \
+docker run -d --name api --network my-network \
   -e DATABASE_HOST=postgres -e REDIS_HOST=redis \
-  -p 8000:8000 minha-api:1.0
+  -p 8000:8000 my-api:1.0
 
-docker run -d --name pgadmin --network minha-rede \
+docker run -d --name pgadmin --network my-network \
   -e PGADMIN_DEFAULT_EMAIL=admin@lab.com \
   -e PGADMIN_DEFAULT_PASSWORD=admin \
   -p 5050:80 dpage/pgadmin4
 ```
 
-E para parar tudo? Quatro `docker stop` + quatro `docker rm`. Propenso a erros e impossível de versionar.
+And to stop everything? Four `docker stop` + four `docker rm`. Error-prone and impossible to version.
 
 ---
 
-## 🐙 A Solução: Docker Compose
+## 🐙 The Solution: Docker Compose
 
-O **Docker Compose** transforma esses quatro comandos em um único arquivo `docker-compose.yml`:
+**Docker Compose** transforms those four commands into a single `docker-compose.yml` file:
 
 ```yaml
 services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: segredo
-      POSTGRES_DB: projeto
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: project
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -79,63 +79,63 @@ volumes:
   pgdata:
 ```
 
-**Um comando para subir tudo:**
+**One command to start everything:**
 ```bash
 docker compose up -d
 ```
 
-**Um comando para parar tudo:**
+**One command to stop everything:**
 ```bash
 docker compose down
 ```
 
 ---
 
-## 📄 Anatomia do `docker-compose.yml`
+## 📄 Anatomy of `docker-compose.yml`
 
-O arquivo é dividido em seções bem definidas:
+The file is divided into well-defined sections:
 
 ```yaml
 # ╔══════════════════════════════════════════════════════════╗
-# ║  docker-compose.yml — Estrutura Completa                ║
+# ║  docker-compose.yml — Complete Structure                ║
 # ╚══════════════════════════════════════════════════════════╝
 
-# ── SERVIÇOS ──
-# Cada serviço = um contêiner (ou réplicas de um contêiner)
+# ── SERVICES ──
+# Each service = one container (or replicas of one container)
 services:
 
-  nome-do-servico:
-    # ┌── Origem da Imagem (escolha UMA) ──┐
-    image: imagem:tag           # Imagem pronta do Hub
-    # OU
-    build:                      # Construir a partir de Dockerfile
-      context: ./diretorio      # Diretório com o Dockerfile
-      dockerfile: Dockerfile    # Nome do arquivo (padrão: Dockerfile)
+  service-name:
+    # ┌── Image Source (choose ONE) ──┐
+    image: image:tag           # Ready-made image from Hub
+    # OR
+    build:                      # Build from Dockerfile
+      context: ./directory      # Directory with Dockerfile
+      dockerfile: Dockerfile    # File name (default: Dockerfile)
 
-    # ┌── Configuração ──┐
-    ports:                      # Mapeamento de portas
-      - "8080:80"               # host:contêiner
-    environment:                # Variáveis de ambiente
-      CHAVE: valor
-    env_file:                   # Carregar variáveis de arquivo
+    # ┌── Configuration ──┐
+    ports:                      # Port mapping
+      - "8080:80"               # host:container
+    environment:                # Environment variables
+      KEY: value
+    env_file:                   # Load variables from file
       - .env
-    volumes:                    # Montagem de volumes
-      - nome-volume:/caminho    # Volume nomeado
-      - ./local:/caminho        # Bind mount
-    networks:                   # Redes específicas
-      - rede-backend
+    volumes:                    # Volume mounts
+      - volume-name:/path       # Named volume
+      - ./local:/path           # Bind mount
+    networks:                   # Specific networks
+      - backend-network
 
-    # ┌── Dependências e Saúde ──┐
-    depends_on:                 # Ordem de inicialização
-      - outro-servico
-    healthcheck:                # Verificação de saúde
+    # ┌── Dependencies and Health ──┐
+    depends_on:                 # Startup order
+      - another-service
+    healthcheck:                # Health check
       test: ["CMD", "curl", "-f", "http://localhost/health"]
       interval: 30s
       timeout: 5s
       retries: 3
-    restart: unless-stopped     # Política de reinício
+    restart: unless-stopped     # Restart policy
 
-    # ┌── Recursos ──┐
+    # ┌── Resources ──┐
     deploy:
       resources:
         limits:
@@ -143,119 +143,119 @@ services:
           cpus: "1.0"
 
 # ── VOLUMES ──
-# Declaração dos volumes nomeados usados nos serviços
+# Declaration of named volumes used in services
 volumes:
-  nome-volume:
+  volume-name:
 
-# ── REDES ──
-# Declaração de redes customizadas (opcional)
+# ── NETWORKS ──
+# Declaration of custom networks (optional)
 networks:
-  rede-backend:
+  backend-network:
 ```
 
 ---
 
-## 🎮 Comandos Essenciais do Compose
+## 🎮 Essential Compose Commands
 
-Todos os comandos devem ser executados **no diretório** onde está o `docker-compose.yml`.
+All commands must be run **in the directory** where `docker-compose.yml` is located.
 
-### Iniciar e Parar
+### Start and Stop
 
 ```bash
-# Subir todos os serviços em background
+# Start all services in background
 docker compose up -d
 
-# Subir E reconstruir imagens (após mudanças no Dockerfile)
+# Start AND rebuild images (after Dockerfile changes)
 docker compose up -d --build
 
-# Subir apenas um serviço específico (e suas dependências)
+# Start only a specific service (and its dependencies)
 docker compose up -d api
 
-# Parar todos os serviços (mantém volumes e redes)
+# Stop all services (keeps volumes and networks)
 docker compose down
 
-# Parar E remover volumes (⚠️ dados perdidos!)
+# Stop AND remove volumes (⚠️ data lost!)
 docker compose down -v
 
-# Parar E remover imagens construídas
+# Stop AND remove built images
 docker compose down --rmi local
 ```
 
-### Monitoramento
+### Monitoring
 
 ```bash
-# Ver serviços em execução
+# View running services
 docker compose ps
 
-# Ver logs de todos os serviços
+# View logs from all services
 docker compose logs
 
-# Seguir logs de um serviço específico em tempo real
+# Follow logs of a specific service in real-time
 docker compose logs -f api
 
-# Ver logs com timestamps
+# View logs with timestamps
 docker compose logs -t api
 
-# Últimas 50 linhas de cada serviço
+# Last 50 lines of each service
 docker compose logs --tail 50
 ```
 
-### Interação
+### Interaction
 
 ```bash
-# Executar comando dentro de um serviço
+# Run command inside a service
 docker compose exec postgres psql -U postgres
 
-# Abrir terminal bash
+# Open bash shell
 docker compose exec api bash
 
-# Executar comando pontual (cria contêiner temporário)
+# Run a one-off command (creates temporary container)
 docker compose run --rm api python manage.py migrate
 ```
 
-### Gerenciamento
+### Management
 
 ```bash
-# Reiniciar um serviço
+# Restart a service
 docker compose restart api
 
-# Parar um serviço sem removê-lo
+# Stop a service without removing it
 docker compose stop api
 
-# Iniciar um serviço parado
+# Start a stopped service
 docker compose start api
 
-# Ver uso de recursos (CPU, memória)
+# View resource usage (CPU, memory)
 docker compose top
 
-# Validar a sintaxe do docker-compose.yml
+# Validate docker-compose.yml syntax
 docker compose config
 ```
 
 ---
 
-## 🔧 Recursos Avançados
+## 🔧 Advanced Features
 
-### `depends_on` — Ordem de Inicialização
+### `depends_on` — Startup Order
 
 ```yaml
 services:
   api:
     build: .
     depends_on:
-      - postgres    # Postgres sobe ANTES da API
-      - redis       # Redis sobe ANTES da API
-  
+      - postgres    # Postgres starts BEFORE the API
+      - redis       # Redis starts BEFORE the API
+
   postgres:
     image: postgres:16
-  
+
   redis:
     image: redis:7-alpine
 ```
 
-> ⚠️ **Cuidado:** `depends_on` garante que o contêiner **inicia**, mas não que o serviço está **pronto**. O PostgreSQL pode demorar segundos para aceitar conexões após iniciar. Para isso, use `healthcheck`.
+> ⚠️ **Caution:** `depends_on` guarantees the container **starts**, but not that the service is **ready**. PostgreSQL may take seconds to accept connections after starting. For that, use `healthcheck`.
 
-### `depends_on` com `healthcheck` (Recomendado)
+### `depends_on` with `healthcheck` (Recommended)
 
 ```yaml
 services:
@@ -263,20 +263,20 @@ services:
     build: .
     depends_on:
       postgres:
-        condition: service_healthy   # ← Espera o banco estar PRONTO
+        condition: service_healthy   # ← Waits for the DB to be READY
       redis:
-        condition: service_started   # ← Apenas espera iniciar
-  
+        condition: service_started   # ← Only waits for start
+
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: segredo
+      POSTGRES_PASSWORD: secret
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
-  
+
   redis:
     image: redis:7-alpine
     healthcheck:
@@ -286,15 +286,15 @@ services:
       retries: 5
 ```
 
-### `env_file` — Variáveis de Ambiente em Arquivo
+### `env_file` — Environment Variables from File
 
-Em vez de colocar senhas diretamente no YAML (que vai para o Git!), use um arquivo `.env`:
+Instead of putting passwords directly in YAML (which goes to Git!), use a `.env` file:
 
 ```bash
-# .env (NÃO versionar — adicione ao .gitignore!)
-POSTGRES_PASSWORD=super-segredo-2026
-POSTGRES_DB=producao
-API_SECRET_KEY=minha-chave-secreta
+# .env (DO NOT version — add to .gitignore!)
+POSTGRES_PASSWORD=super-secret-2026
+POSTGRES_DB=production
+API_SECRET_KEY=my-secret-key
 ```
 
 ```yaml
@@ -303,46 +303,46 @@ services:
   postgres:
     image: postgres:16
     env_file:
-      - .env           # Carrega todas as variáveis do arquivo
-  
+      - .env           # Loads all variables from the file
+
   api:
     build: .
     env_file:
       - .env
-    environment:        # Estas têm prioridade sobre o env_file
+    environment:        # These take priority over env_file
       DEBUG: "false"
 ```
 
-### `restart` — Política de Reinício
+### `restart` — Restart Policy
 
 ```yaml
 services:
   api:
     build: .
-    restart: unless-stopped    # Reinicia automaticamente, exceto se parado manualmente
+    restart: unless-stopped    # Auto-restart, unless manually stopped
 
-# Opções:
-#   no              → Nunca reinicia (padrão)
-#   always          → Sempre reinicia (inclusive após reboot do host)
-#   on-failure      → Reinicia somente se o contêiner sair com erro
-#   unless-stopped  → Como "always", mas para se você usar docker stop
+# Options:
+#   no              → Never restart (default)
+#   always          → Always restart (including after host reboot)
+#   on-failure      → Restart only if container exits with error
+#   unless-stopped  → Like "always", but stops if you use docker stop
 ```
 
-### `build` com Argumentos
+### `build` with Arguments
 
 ```yaml
 services:
   api:
     build:
-      context: ./api                # Diretório com o código e Dockerfile
-      dockerfile: Dockerfile.prod   # Dockerfile específico
-      args:                         # Argumentos de build (ARG no Dockerfile)
+      context: ./api                # Directory with code and Dockerfile
+      dockerfile: Dockerfile.prod   # Specific Dockerfile
+      args:                         # Build arguments (ARG in Dockerfile)
         PYTHON_VERSION: "3.12"
         ENV: production
-    image: minha-api:prod           # Nome da imagem construída
+    image: my-api:prod              # Name of the built image
 ```
 
-### `profiles` — Serviços Opcionais
+### `profiles` — Optional Services
 
 ```yaml
 services:
@@ -350,30 +350,30 @@ services:
     build: .
     ports:
       - "8000:8000"
-    # Sem profile → sobe sempre
+    # No profile → always starts
 
   postgres:
     image: postgres:16
-    # Sem profile → sobe sempre
+    # No profile → always starts
 
   pgadmin:
     image: dpage/pgadmin4
     ports:
       - "5050:80"
     profiles:
-      - debug            # ← Só sobe se o profile "debug" for ativado
+      - debug            # ← Only starts if "debug" profile is enabled
 
   redis-commander:
     image: rediscommander/redis-commander
     profiles:
-      - debug            # ← Só sobe com o profile "debug"
+      - debug            # ← Only starts with "debug" profile
 ```
 
 ```bash
-# Subir apenas os serviços sem profile (api + postgres)
+# Start only services without profile (api + postgres)
 docker compose up -d
 
-# Subir TUDO, incluindo os de debug
+# Start EVERYTHING, including debug services
 docker compose --profile debug up -d
 ```
 
@@ -381,17 +381,17 @@ docker compose --profile debug up -d
 
 ## 🏗️ Compose: Build vs Image
 
-Você pode misturar serviços que usam imagens prontas do Hub com serviços que constroem imagens locais:
+You can mix services that use ready-made Hub images with services that build local images:
 
 ```yaml
 services:
-  # ── Imagem pronta do Hub (sem build) ──
+  # ── Ready-made image from Hub (no build) ──
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: segredo
+      POSTGRES_PASSWORD: secret
 
-  # ── Imagem construída localmente ──
+  # ── Locally built image ──
   api:
     build:
       context: ./api
@@ -402,57 +402,57 @@ services:
 ```
 
 ```bash
-# Subir (constrói imagens automaticamente no primeiro uso)
+# Start (builds images automatically on first use)
 docker compose up -d
 
-# Forçar rebuild após mudanças no Dockerfile ou código
+# Force rebuild after Dockerfile or code changes
 docker compose up -d --build
 
-# Apenas construir sem subir
+# Only build without starting
 docker compose build
 
-# Rebuild de um serviço específico
+# Rebuild a specific service
 docker compose build api
 ```
 
 ---
 
-## 📋 Tabela-Resumo de Comandos Compose
+## 📋 Compose Command Summary
 
-| Comando | Ação |
+| Command | Action |
 |---|---|
-| `docker compose up -d` | Subir todos os serviços em background |
-| `docker compose up -d --build` | Subir com rebuild de imagens |
-| `docker compose down` | Parar e remover contêineres (mantém volumes) |
-| `docker compose down -v` | Parar e remover tudo (⚠️ inclusive volumes) |
-| `docker compose ps` | Listar serviços em execução |
-| `docker compose logs -f [svc]` | Ver logs em tempo real |
-| `docker compose exec svc cmd` | Executar comando em serviço rodando |
-| `docker compose run --rm svc cmd` | Executar comando pontual |
-| `docker compose restart [svc]` | Reiniciar serviço |
-| `docker compose config` | Validar sintaxe do YAML |
-| `docker compose build` | Construir imagens sem subir |
-| `docker compose top` | Ver processos em execução |
+| `docker compose up -d` | Start all services in background |
+| `docker compose up -d --build` | Start with image rebuild |
+| `docker compose down` | Stop and remove containers (keeps volumes) |
+| `docker compose down -v` | Stop and remove everything (⚠️ including volumes) |
+| `docker compose ps` | List running services |
+| `docker compose logs -f [svc]` | View logs in real-time |
+| `docker compose exec svc cmd` | Run command in running service |
+| `docker compose run --rm svc cmd` | Run a one-off command |
+| `docker compose restart [svc]` | Restart service |
+| `docker compose config` | Validate YAML syntax |
+| `docker compose build` | Build images without starting |
+| `docker compose top` | View running processes |
 
 ---
 
-## 🧪 Exercício Rápido
+## 🧪 Quick Exercise
 
-Monte um `docker-compose.yml` para o seguinte cenário:
-- Um **PostgreSQL 16** com banco `loja`, senha `loja123`, volume persistente
-- Um **pgAdmin** na porta `5050`, com login `admin@lab.com` / `admin`
-- O pgAdmin deve depender do PostgreSQL
+Create a `docker-compose.yml` for the following scenario:
+- A **PostgreSQL 16** with database `store`, password `store123`, persistent volume
+- A **pgAdmin** on port `5050`, with login `admin@lab.com` / `admin`
+- pgAdmin should depend on PostgreSQL
 
 <details>
-<summary>🔍 Ver resposta</summary>
+<summary>🔍 See answer</summary>
 
 ```yaml
 services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: loja123
-      POSTGRES_DB: loja
+      POSTGRES_PASSWORD: store123
+      POSTGRES_DB: store
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
@@ -479,13 +479,13 @@ volumes:
 
 ```bash
 docker compose up -d
-# Acesse: http://localhost:5050
+# Access: http://localhost:5050
 # Login: admin@lab.com / admin
-# Registre o server: host=postgres, port=5432, user=postgres, senha=loja123
+# Register server: host=postgres, port=5432, user=postgres, password=store123
 ```
 
 </details>
 
 ---
 
-**← Anterior:** [05 — Redes](05-redes.md) | **Próximo:** [Lab 01 — Hello Docker](../labs/lab-01-hello-docker/README.md) →
+**← Previous:** [05 — Networks](05-networks.md) | **Next:** [Lab 01 — Hello Docker](../labs/lab-01-hello-docker/README.md) →
